@@ -1,0 +1,43 @@
+{
+  "title": "Quad-C5: Code and data for “The Quad-C5 Graph: Maximum Contextuality Gap on Eight Vertices”",
+  "upload_type": "software",
+  "version": "v1.1.0",
+  "description": "Code and data accompanying the paper \"The Quad-C5 Graph: Maximum Contextuality Gap on Eight Vertices\" (arXiv:2605.12828). Includes the exhaustive SDP search over all 11,117 connected eight-vertex graphs, the high-accuracy SDP diagnostics, the reference searches for n = 5 and n = 7, the fixed-dimension optimization and its independent verification for the six leading graphs, the four-dimensional Quad-C5 realization (vectors, optimal state and Gram matrix), the noise-robustness calculation and the dual SDP certificate.",
+  "creators": [
+    {
+      "name": "Tamer, Uğur",
+      "affiliation": "Koç University"
+    },
+    {
+      "name": "Ünal, Berke",
+      "affiliation": "Koç University"
+    },
+    {
+      "name": "Dizdar, Alper",
+      "affiliation": "Istanbul University"
+    },
+    {
+      "name": "Gedik, Zafer",
+      "affiliation": "Sabancı University"
+    },
+    {
+      "name": "Müstecaplıoğlu, Özgür E.",
+      "affiliation": "Koç University"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "quantum contextuality",
+    "Lovász theta",
+    "exclusivity graphs",
+    "KCBS",
+    "semidefinite programming"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2605.12828",
+      "relation": "isSupplementTo",
+      "scheme": "arxiv"
+    }
+  ]
+}
