@@ -1,14 +1,14 @@
-# Quad-C5 Certification: exhaustive SDP search over all 11,117 connected 8-vertex graphs
+# Quad-C5: exhaustive SDP search over all 11,117 connected 8-vertex graphs
 
-# # Quad-C5 Certification Notebook
+# # Quad-C5 numerical search
 # 
 # Exhaustive SDP-based contextuality gap search over all 11,117 connected non-isomorphic graphs on 8 vertices.
 # 
 # Steps:
 # 1. Independence number α: exact computation + brute-force cross-validation
 # 2. Lovász theta θ: SCS (bulk) + CLARABEL (high-precision) with primal–dual residuals
-# 3. Certified numerical intervals for Quad-C5, Rank-2, and Wagner
-# 4. Dimension classification: η₃ optimization with 300 random restarts
+# 3. Numerical ranges of θ for Quad-C5, Rank-2, and Wagner from repeated runs (not rigorous intervals)
+# 4. η₃(Quad-C5): SLSQP optimization with 500 random restarts (the exact value 1+√5 is proved in the manuscript)
 # 5. Export results to CSV
 
 import numpy as np
@@ -18,9 +18,9 @@ import urllib.request, os, csv
 from itertools import combinations
 from tqdm import tqdm
 
-print('Solver listesi:', cp.installed_solvers())
+print('Installed solvers:', cp.installed_solvers())
 
-# ## Step 1 — Independence Number Certification
+# ## Step 1 — Independence number (exact, with brute-force cross-check)
 # 
 # Two independent methods:
 # - **Method A:** `max_weight_clique(complement(G))` via NetworkX
@@ -76,7 +76,7 @@ if mismatches:
         print(f'  clique={ac}, brute={ab}, kenarlar={list(G.edges())}')
 else:
     print(f'✓ All {len(connected_graphs)} graphs: both methods agree on α.')
-    print('  Alpha computation certified.')
+    print('  Alpha computation cross-checked.')
 
 # ## Step 2 — Lovász Theta via SCS and CLARABEL with Primal–Dual Residuals
 
@@ -191,9 +191,10 @@ for i, r in enumerate(top50[:10]):
           f"{r['theta_clarabel']:<14.5f} {r['delta_scs']:<10.5f} "
           f"{r['solver_diff']:<12.2e} {r['edges']}")
 
-# ## Step 3 — Certified Numerical Intervals
+# ## Step 3 — Numerical ranges of θ
 # 
-# Non-overlapping θ intervals for Quad-C5, Rank-2, and Wagner from two independent solvers.
+# Numerical ranges of θ for Quad-C5, Rank-2, and Wagner from repeated runs of two independent solvers.
+# These are observed minima and maxima, not rigorous interval bounds.
 
 # Quad-C5 (Rank 1), Rank-2, Wagner graph6 encodings
 QUAD_C5_EDGES  = [(0,3),(0,5),(1,4),(1,6),(2,5),(2,6),(2,7),(3,6),(3,7),(4,7)]
@@ -238,17 +239,17 @@ hi_wg = intervals['Wagner'][3]
 gap_r2 = lo_qc - hi_r2
 gap_wg = lo_qc - hi_wg
 
-print('=== Certification Result ===')
-print(f'Quad-C5 lower bound: {lo_qc:.8f}')
-print(f'Rank-2  upper bound: {hi_r2:.8f}  →  gap = {gap_r2:.2e}')
-print(f'Wagner  upper bound: {hi_wg:.8f}  →  gap = {gap_wg:.2e}')
+print('=== Numerical ranges ===')
+print(f'Quad-C5 lowest value : {lo_qc:.8f}')
+print(f'Rank-2  highest value: {hi_r2:.8f}  →  separation = {gap_r2:.2e}')
+print(f'Wagner  highest value: {hi_wg:.8f}  →  separation = {gap_wg:.2e}')
 print()
 
 if gap_r2 > 0 and gap_wg > 0:
-    print('✓ Intervals are non-overlapping.')
-    print('✓ Quad-C5 is the certified unique maximizer among connected 8-vertex graphs.')
+    print('✓ Numerical ranges do not overlap.')
+    print('✓ Quad-C5 is the unique maximizer among connected 8-vertex graphs at the reported numerical precision.')
 else:
-    print('✗ Intervals overlap — higher precision required.')
+    print('✗ Numerical ranges overlap — higher precision required.')
 
 # ## Step 4 — Export Results to CSV
 
@@ -281,7 +282,7 @@ with open('data/top50_certification.csv', 'w', newline='') as f:
 
 print('✓ data/top50_certification.csv saved')
 
-# Confidence intervals
+# Numerical ranges (observed minima and maxima, not rigorous intervals)
 with open('data/certified_intervals.csv', 'w', newline='') as f:
     w = csv.writer(f)
     w.writerow(['graph','theta_mid','half_width','lo','hi'])
@@ -290,7 +291,7 @@ with open('data/certified_intervals.csv', 'w', newline='') as f:
 
 print('✓ data/certified_intervals.csv saved')
 print()
-print('All certification data saved to data/.')
+print('All data saved to data/.')
 
 # Dual residual: duality gap = |primal_obj - dual_obj|
 # Dual objective = lambda (dual variable for tr(X)=1)
@@ -358,14 +359,15 @@ with open('data/top50_certification.csv', 'w', newline='') as f:
 
 print('✓ data/top50_certification.csv updated with dual residuals.')
 
-# ## Step 5 — Numerical Certification of η₃(Quad-C5) = 1+√5
+# ## Step 5 — Numerical check of η₃(Quad-C5) against 1+√5
 # 
 # PSLQ analysis identified 1+√5 (minimal polynomial x²−2x−4 = 0) as the algebraic form of the
-# numerically obtained η₃ ≈ 3.23607. This section verifies that result:
+# numerically obtained η₃ ≈ 3.23607. This section checks the numerical agreement
+# (the exact qutrit identity η₃ = 1+√5 is proved in the manuscript):
 # 
 # 1. Run constrained d=3 optimization with multiple random restarts
-# 2. Confirm convergence to a narrow interval around 1+√5
-# 3. Verify that x²−2x−4 = 0 has a unique root in that interval
+# 2. Check convergence to a narrow numerical range around 1+√5
+# 3. Check that x²−2x−4 = 0 has a unique root in that range
 
 from scipy.optimize import minimize
 
@@ -424,30 +426,30 @@ lo_eta3    = min(all_vals)
 hi_eta3    = max(all_vals)
 interval_w = hi_eta3 - lo_eta3
 
-print('=== η₃(Quad-C5) Certification Result ===')
+print('=== η₃(Quad-C5) numerical check ===')
 print()
-print(f'Observed interval   : [{lo_eta3:.10f}, {hi_eta3:.10f}]')
-print(f'Interval width      : {interval_w:.2e}')
+print(f'Observed range      : [{lo_eta3:.10f}, {hi_eta3:.10f}]')
+print(f'Range width         : {interval_w:.2e}')
 print(f'1 + √5              : {target:.10f}')
-print(f'Target in interval? : {lo_eta3 <= target <= hi_eta3}')
+print(f'Target in range?     : {lo_eta3 <= target <= hi_eta3}')
 print()
 
 roots = np.roots([1, -2, -4])
 print(f'Roots of x²-2x-4=0 : {sorted(roots)[::-1]}')
 print(f'Positive root (1+√5): {max(roots):.10f}')
-print(f'Negative root (1-√5): {min(roots):.10f}  <- outside interval')
+print(f'Negative root (1-√5): {min(roots):.10f}  <- outside range')
 print()
 
 poly_check = best_val**2 - 2*best_val - 4
-print(f'Polinom x²-2x-4 @ best_val : {poly_check:.2e}  (should be ≈0)')
+print(f'Polynomial x²-2x-4 at best value : {poly_check:.2e}  (should be ≈0)')
 print()
 
 if abs(best_val - target) < 1e-8:
-    print('✓ η₃(Quad-C5) = 1+√5 numerically certified.')
+    print('✓ Numerical η₃(Quad-C5) agrees with 1+√5 at the reported precision.')
     print(f'  |best - (1+√5)| = {abs(best_val - target):.2e}')
-    print('  x²-2x-4=0 has a unique positive root in the interval -> algebraic identity confirmed.')
+    print('  The exact qutrit identity η₃ = 1+√5 is proved in the manuscript.')
 else:
-    print('✗ Certification failed.')
+    print('✗ No numerical agreement with 1+√5 at 1e-8.')
 
 with open('data/eta3_certification.csv', 'w', newline='') as f:
     w = csv.writer(f)
